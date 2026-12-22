@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Still OCR",
+  "description": "Select text from any visible PDF or webpage using private, offline OCR.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "109",
+  "permissions": ["activeTab", "contextMenus", "clipboardWrite"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Extract text (OCR)",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+O" },
+      "description": "Extract text from a visible region"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none';"
+  }
+}

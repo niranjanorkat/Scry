@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Still OCR</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/tesseract.min.js"></script>
+  <script defer src="select.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="Screenshot selection area">
+    <img id="snapshot" alt="Captured browser tab" draggable="false" hidden>
+    <div id="overlay" hidden>
+      <div id="selection" hidden></div>
+    </div>
+  </main>
+  <div id="hint" hidden>
+    <span class="brand">Still OCR</span>
+    <span id="hintText">Drag around the text you want to extract</span>
+    <button id="leave" type="button" class="quiet" title="Return to the original tab">Esc · Close</button>
+  </div>
+  <section id="panel" role="dialog" aria-modal="false" aria-labelledby="panelTitle" hidden>
+    <header>
+      <div>
+        <h1 id="panelTitle">Extracted text</h1>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+      <button id="close" type="button" class="icon" aria-label="Close OCR and return to PDF" title="Close (Esc)">×</button>
+    </header>
+    <progress id="progress" max="1" hidden></progress>
+    <textarea id="result" spellcheck="false" aria-label="Extracted text, editable" placeholder="Recognized text will appear here…" hidden></textarea>
+    <div id="error" role="alert" hidden></div>
+    <footer>
+      <label id="joinLabel" hidden><input id="joinLines" type="checkbox" checked> Join lines</label>
+      <div class="buttons">
+        <button id="again" type="button" class="secondary" hidden>Select again</button>
+        <button id="copy" type="button" hidden>Copy text</button>
+      </div>
+    </footer>
+  </section>
+</body>
+</html>
