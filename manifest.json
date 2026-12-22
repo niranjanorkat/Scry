@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Still OCR",
+  "name": "Scry",
   "description": "Select text from any visible PDF or webpage using private, offline OCR.",
   "version": "1.0.0",
   "minimum_chrome_version": "109",

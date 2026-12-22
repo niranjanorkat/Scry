@@ -1,12 +1,28 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const snapshot = $('snapshot'), overlay = $('overlay'), selection = $('selection');
-const panel = $('panel'), result = $('result'), status = $('status'), progress = $('progress');
-const errorBox = $('error'), again = $('again'), copy = $('copy'), joinLabel = $('joinLabel');
-const joinLines = $('joinLines'), hint = $('hint');
-let sourceTab = null, anchor = null, bounds = null, rawText = '', worker = null;
-let drag = null, busy = false, closing = false;
+const snapshot = $('snapshot');
+const overlay = $('overlay');
+const selection = $('selection');
+const panel = $('panel');
+const result = $('result');
+const status = $('status');
+const progress = $('progress');
+const errorBox = $('error');
+const again = $('again');
+const copy = $('copy');
+const joinLabel = $('joinLabel');
+const joinLines = $('joinLines');
+const hint = $('hint');
+
+let sourceTab = null;
+let anchor = null;
+let bounds = null;
+let rawText = '';
+let worker = null;
+let drag = null;
+let busy = false;
+let closing = false;
 let runId = 0;
 
 function alignOverlay() {
@@ -28,16 +44,22 @@ function point(event) {
   };
 }
 
-function rect(a, b) {
-  return {x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
-    w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y)};
+function rect(start, end) {
+  return {
+    x: Math.min(start.x, end.x),
+    y: Math.min(start.y, end.y),
+    w: Math.abs(start.x - end.x),
+    h: Math.abs(start.y - end.y)
+  };
 }
 
-function drawSelection(b) {
+function drawSelection(bounds) {
   selection.hidden = false;
   Object.assign(selection.style, {
-    left: b.x * 100 + '%', top: b.y * 100 + '%',
-    width: b.w * 100 + '%', height: b.h * 100 + '%'
+    left: bounds.x * 100 + '%',
+    top: bounds.y * 100 + '%',
+    width: bounds.w * 100 + '%',
+    height: bounds.h * 100 + '%'
   });
 }
 
@@ -104,23 +126,26 @@ function readText(text, join) {
   ).join('\n\n');
 }
 
-function crop(b) {
-  const w = snapshot.naturalWidth, h = snapshot.naturalHeight;
-  const x = Math.floor(b.x * w), y = Math.floor(b.y * h);
-  const cw = Math.max(1, Math.min(w - x, Math.ceil((b.x + b.w) * w) - x));
-  const ch = Math.max(1, Math.min(h - y, Math.ceil((b.y + b.h) * h) - y));
+function crop(bounds) {
+  const width = snapshot.naturalWidth;
+  const height = snapshot.naturalHeight;
+  const x = Math.floor(bounds.x * width);
+  const y = Math.floor(bounds.y * height);
+  const cropWidth = Math.max(1, Math.min(width - x, Math.ceil((bounds.x + bounds.w) * width) - x));
+  const cropHeight = Math.max(1, Math.min(height - y, Math.ceil((bounds.y + bounds.h) * height) - y));
   // Modest upscaling for small screen fonts; cap memory use on high-DPI displays.
-  const scale = Math.min(2, 4096 / Math.max(cw, ch), Math.sqrt(12000000 / (cw * ch)));
+  const scale = Math.min(2, 4096 / Math.max(cropWidth, cropHeight), Math.sqrt(12000000 / (cropWidth * cropHeight)));
   const canvas = document.createElement('canvas');
   const pad = 12;
-  canvas.width = Math.max(1, Math.round(cw * scale)) + 2 * pad;
-  canvas.height = Math.max(1, Math.round(ch * scale)) + 2 * pad;
+  canvas.width = Math.max(1, Math.round(cropWidth * scale)) + 2 * pad;
+  canvas.height = Math.max(1, Math.round(cropHeight * scale)) + 2 * pad;
   const ctx = canvas.getContext('2d', {alpha: false});
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(snapshot, x, y, cw, ch, pad, pad, canvas.width - 2*pad, canvas.height - 2*pad);
+  ctx.drawImage(snapshot, x, y, cropWidth, cropHeight, pad, pad,
+    canvas.width - 2 * pad, canvas.height - 2 * pad);
   return canvas;
 }
 
@@ -158,10 +183,10 @@ function withTimeout(promise, ms = 90000) {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function recognize(b) {
+async function recognize(bounds) {
   busy = true;
   const thisRun = ++runId;
-  anchor = b;
+  anchor = bounds;
   hint.hidden = true;
   panel.hidden = false;
   $('panelTitle').textContent = 'Reading selection';
@@ -171,7 +196,7 @@ async function recognize(b) {
   progress.removeAttribute('value');
   placePanel();
   try {
-    const image = crop(b);
+    const image = crop(bounds);
     if (!worker) {
       const boot = makeWorker();
       try { worker = await withTimeout(boot); }
@@ -180,6 +205,12 @@ async function recognize(b) {
         boot.then(w => w.terminate()).catch(() => {});
         throw err;
       }
+    }
+    // Closing while the worker starts must also release the newly created worker.
+    if (closing || thisRun !== runId) {
+      await worker.terminate();
+      worker = null;
+      return;
     }
     await withTimeout(worker.setParameters({tessedit_pageseg_mode: '6', user_defined_dpi: '180'}));
     const { data } = await withTimeout(worker.recognize(image));

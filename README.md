@@ -1,4 +1,4 @@
-# Still OCR
+# Scry
 
 Offline, region-based text extraction for Chrome and Brave.
 
@@ -6,7 +6,7 @@ Offline, region-based text extraction for Chrome and Brave.
 
 1. Extract the ZIP.
 2. Open `brave://extensions/` or `chrome://extensions/`.
-3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted **StillOCR** folder (the folder containing `manifest.json`).
+3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted **Scry** folder (the folder containing `manifest.json`).
 4. For downloaded PDFs, open the extension's **Details** and enable **Allow access to file URLs**.
 
 Keep the extracted folder on disk while using the extension.
@@ -17,7 +17,7 @@ Right-click a PDF or webpage → **Extract text (OCR)** → drag a box around th
 
 The result is editable. Uncheck **Join lines** to keep OCR line breaks. Click **Select again** to OCR another region of the same captured page. Press **Esc** or the close button to return to the original tab.
 
-If the PDF viewer does not expose the extension context menu, click the Still OCR toolbar icon (pin it in the extensions menu), or use **Alt+Shift+O**. Change the shortcut at `brave://extensions/shortcuts` or `chrome://extensions/shortcuts`.
+If the PDF viewer does not expose the extension context menu, click the Scry toolbar icon (pin it in the extensions menu), or use **Alt+Shift+O**. Change the shortcut at `brave://extensions/shortcuts` or `chrome://extensions/shortcuts`.
 
 ## Implementation
 

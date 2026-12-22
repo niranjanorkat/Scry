@@ -1,7 +1,7 @@
 /* Capture before opening the selection page; do not inject into restricted PDFs. */
 const captures = new Map();
 const pending = new Set();
-const MENU_ID = 'still-ocr-region';
+const MENU_ID = 'scry-region';
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
